@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I colori</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f6f2;--card:#fff;--tx:#14213d;--mut:#5d6679;--bd:#d9dccf;--ok:#1d7a4a;--okbg:#e2f3e8;--bad:#c4352b;--badbg:#fbe5e2;--ac:#14213d;--acx:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151f;--card:#1a2130;--tx:#eef1f7;--mut:#a3adc2;--bd:#2f394d;--ok:#5ad08f;--okbg:#17372a;--bad:#ff8479;--badbg:#401f1c;--ac:#eef1f7;--acx:#10151f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151f;--card:#1a2130;--tx:#eef1f7;--mut:#a3adc2;--bd:#2f394d;--ok:#5ad08f;--okbg:#17372a;--bad:#ff8479;--badbg:#401f1c;--ac:#eef1f7;--acx:#10151f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+a{color:var(--tx)}
+h1{font-size:1.5rem;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 20px}
+.tri{display:flex;height:4px;margin-bottom:20px;border-radius:2px;overflow:hidden}
+.tri i{flex:1}.tri i:nth-child(1){background:#1d7a4a}.tri i:nth-child(2){background:#d9dccf}.tri i:nth-child(3){background:#c4352b}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mut)}
+select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+#st{color:var(--mut);font-size:.875rem;margin-bottom:8px;min-height:1.4em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px}
+.sw{height:84px;border-radius:10px;border:1px solid var(--bd);display:flex;align-items:flex-end;padding:10px 14px;font-weight:800;font-size:1.25rem;margin-bottom:16px}
+.phrase{font-size:clamp(1.6rem,7.5vw,2.3rem);font-weight:600;text-align:center;overflow-wrap:anywhere;margin:12px 0 4px}
+.blank{display:inline-block;min-width:3.5ch;border-bottom:3px solid var(--tx);text-align:center}
+.hint{text-align:center;color:var(--mut);margin-bottom:16px}
+.opts{display:grid;gap:10px}
+button{font:inherit;cursor:pointer}
+.opt{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:10px;padding:14px;font-size:1.1rem;text-align:center;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--tx)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.pri{background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:12px 18px;font-weight:600}
+.line{display:flex;gap:10px}.line input{font-size:1.2rem}
+#fb{margin-top:16px;padding:12px 14px;border-radius:10px;display:none}
+#fb.ok{display:block;background:var(--okbg);color:var(--ok)}
+#fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+#fb p{margin:6px 0 0;color:var(--tx);font-size:.9375rem}
+#nx{margin-top:16px;width:100%}
+.note{color:var(--mut);font-size:.8125rem;margin-top:16px}
+.nav{margin:0 0 12px;font-size:.875rem}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Tutti i giochi</a></p>
+<div class="tri" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1>I colori</h1>
+<p class="sub">Practice which colors change with gender and number, and which don’t.</p>
+<div class="row">
+<label>Exercise
+<select id="mode">
+<option value="pick">Choose the right form</option>
+<option value="type">Type the right form</option>
+<option value="kind">Which kind of color?</option>
+</select></label>
+<label>Colors
+<select id="grp">
+<option value="all">All twelve</option>
+<option value="4">Four forms (-o, -a, -i, -e)</option>
+<option value="2">Two forms (-e, -i)</option>
+<option value="0">Never change</option>
+</select></label>
+</div>
+<div id="st" aria-live="polite"></div>
+<section class="card">
+<div id="sw"></div>
+<div id="q"></div>
+<div id="ans"></div>
+<div id="fb" role="status"></div>
+<button id="nx" class="pri" hidden>Next</button>
+</section>
+<p class="note">Colors you miss come back more often until you get them right. When you type, accents don’t matter.</p>
+</main>
+<script>
+// t: 4 = four forms (ms, fs, mp, fp); 2 = singular -e / plural -i; 0 = never changes
+const C=[
+{n:'nero',t:4,f:['nero','nera','neri','nere'],h:'#14181f'},
+{n:'marrone',t:2,f:['marrone','marroni'],bad:['marrona','marrono'],h:'#7b4a2b'},
+{n:'grigio',t:4,f:['grigio','grigia','grigi','grigie'],h:'#8a8f98'},
+{n:'bianco',t:4,f:['bianco','bianca','bianchi','bianche'],h:'#ffffff'},
+{n:'giallo',t:4,f:['giallo','gialla','gialli','gialle'],h:'#f4cf2b'},
+{n:'arancione',t:2,f:['arancione','arancioni'],bad:['aranciona','aranciono'],h:'#f28a1e'},
+{n:'rosso',t:4,f:['rosso','rossa','rossi','rosse'],h:'#d62d2d'},
+{n:'rosa',t:0,f:['rosa'],bad:['rose','rosi','roso'],h:'#f4a6c0'},
+{n:'viola',t:0,f:['viola'],bad:['viole','violi','violo'],h:'#7a3db8'},
+{n:'blu',t:0,f:['blu'],bad:['blui','blue','blua'],h:'#1c3fb5'},
+{n:'azzurro',t:4,f:['azzurro','azzurra','azzurri','azzurre'],h:'#4fb2e8'},
+{n:'verde',t:2,f:['verde','verdi'],bad:['verda','verdo'],h:'#2f9e55'}
+];
+const N=[
+{m:1,s:'il libro',p:'i libri'},{m:1,s:'il cappotto',p:'i cappotti'},{m:1,s:'lo zaino',p:'gli zaini'},
+{m:1,s:'il gatto',p:'i gatti'},{m:1,s:'l’ombrello',p:'gli ombrelli'},{m:1,s:'il vestito',p:'i vestiti'},
+{m:0,s:'la gonna',p:'le gonne'},{m:0,s:'la macchina',p:'le macchine'},{m:0,s:'la borsa',p:'le borse'},
+{m:0,s:'la camicia',p:'le camicie'},{m:0,s:'la casa',p:'le case'},{m:0,s:'la penna',p:'le penne'}
+];
+const KIND={4:'Four forms (-o, -a, -i, -e)',2:'Two forms (-e, -i)',0:'Never changes'};
+const form=(c,fem,pl)=>c.t==4?c.f[(pl?2:0)+(fem?1:0)]:c.t==2?c.f[pl?1:0]:c.f[0];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+const $=id=>document.getElementById(id);
+const S={score:0,total:0,streak:0,q:null,done:false,missed:[]};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function rule(c,q){
+if(c.t==4){const e=q.pl?(q.fem?'-e':'-i'):(q.fem?'-a':'-o');return c.n+' has four forms. '+(q.fem?'Feminine':'Masculine')+(q.pl?' plural':' singular')+' takes '+e+'.'}
+if(c.t==2)return c.n+' has two forms: -e in the singular and -i in the plural, for masculine and feminine alike.';
+return c.n+' never changes: the same word for masculine, feminine, singular and plural.'}
+function pattern(c){return c.t==0?c.n+' (not '+c.bad.slice(0,2).join(', ')+')':c.f.join(' · ')}
+function stats(){$('st').textContent='Score '+S.score+'/'+S.total+'  •  Streak '+S.streak+'  •  To review '+S.missed.length}
+function next(){
+S.done=false;const m=$('mode').value,g=$('grp').value;
+const pool=C.filter(c=>g=='all'||String(c.t)==g);
+const mp=S.missed.filter(c=>pool.includes(c));
+const c=(mp.length&&Math.random()<.3)?mp[Math.random()*mp.length|0]:pool[Math.random()*pool.length|0];
+const n=N[Math.random()*N.length|0],pl=Math.random()<.5;
+S.q={c,n,pl,fem:!n.m,ans:form(c,!n.m,pl)};
+$('fb').className='';$('fb').innerHTML='';$('nx').hidden=true;$('ans').innerHTML='';
+const tc=lum(c.h)>.55?'#14213d':'#ffffff';
+$('sw').innerHTML='<div class="sw" style="background:'+c.h+';color:'+tc+'">'+c.n+'</div>';
+const q=$('q');
+if(m=='kind'){q.innerHTML='<div class="hint">Does <strong>'+c.n+'</strong> change with gender and number?</div>';
+const g2=document.createElement('div');g2.className='opts';
+[4,2,0].forEach(k=>{const b=document.createElement('button');b.className='opt';b.textContent=KIND[k];b.dataset.v=k;
+b.onclick=()=>{if(S.done)return;S.done=true;const ok=k==c.t;b.classList.add(ok?'ok':'bad');g2.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v==c.t)x.classList.add('ok')});finish(ok,'<strong>'+c.n+'</strong>: '+KIND[c.t].toLowerCase()+'.','<p>'+pattern(c)+'</p>')};g2.appendChild(b)});
+$('ans').appendChild(g2)}
+else{q.innerHTML='<div class="phrase">'+(pl?n.p:n.s)+' <span class="blank" id="bl">&nbsp;</span></div><div class="hint">'+(n.m?'Masculine':'Feminine')+(pl?' plural':' singular')+' → '+c.n+'</div>';
+if(m=='pick'){const g2=document.createElement('div');g2.className='opts';
+let opts=[...new Set([...c.f,...(c.bad||[])])];if(!opts.includes(S.q.ans))opts.push(S.q.ans);
+opts=shuffle(opts.filter(x=>x!==S.q.ans)).slice(0,3);opts.push(S.q.ans);
+shuffle(opts).forEach(v=>{const b=document.createElement('button');b.className='opt';b.textContent=v;
+b.onclick=()=>{if(S.done)return;S.done=true;const ok=v==S.q.ans;b.classList.add(ok?'ok':'bad');g2.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent==S.q.ans)x.classList.add('ok')});done(ok)};g2.appendChild(b)});
+$('ans').appendChild(g2)}
+else{$('ans').innerHTML='<div class="line"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="pri" id="ck">Check</button></div>';$('ck').onclick=check;$('inp').focus()}}
+stats()}
+function check(){if(S.done)return;const v=$('inp').value.trim();if(!v)return;S.done=true;$('inp').disabled=true;$('ck').disabled=true;done(norm(v)==norm(S.q.ans))}
+function done(ok){const q=S.q;$('bl').textContent=q.ans;$('bl').style.borderColor='transparent';
+finish(ok,'<strong>'+(q.pl?q.n.p:q.n.s)+' '+q.ans+'</strong>','<p>'+rule(q.c,q)+'</p><p>'+pattern(q.c)+'</p>')}
+function finish(ok,head,extra){const c=S.q.c,i=S.missed.indexOf(c);S.total++;
+if(ok){S.score++;S.streak++;if(i>-1)S.missed.splice(i,1)}else{S.streak=0;if(i<0)S.missed.push(c)}
+const f=$('fb');f.className=ok?'ok':'bad';f.innerHTML=(ok?'Corretto! ':'Not quite. ')+head+extra;$('nx').hidden=false;$('nx').focus();stats()}
+$('nx').onclick=next;
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(S.done){if(document.activeElement!==$('nx'))next()}else if(document.activeElement===$('inp'))check()});
+['mode','grp'].forEach(id=>$(id).onchange=()=>{S.score=S.total=S.streak=0;next()});
+next();
+</script>
+</body>
+</html>
