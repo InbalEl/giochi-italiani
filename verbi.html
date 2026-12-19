@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verbi al presente</title>
+<meta name="claude:search" content="A practice game for Italian present-tense verbs. Pick a verb group (-are, -ere, -ire, or -ire with -isc), then type or choose the right form for a pronoun, name the group of a verb, or fill in all six forms. Verb stems and endings are split in color so the pattern stands out. Also called an Italian verb conjugation quiz or coniugazione drill.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+/* One centered column. The stem of each verb is plain ink, the ending takes the color of its group. */
+:root{
+  --bg:#f4f6f3;--card:#ffffff;--ink:#14213d;--mut:#586177;--line:#d6dbd1;
+  --ok:#1d7a4a;--okbg:#e2f3e8;--bad:#b83227;--badbg:#fbe5e2;
+  --g-are:#2563a8;--g-ere:#7b4bb3;--g-ire:#a8590a;--g-isc:#0b7a6e;
+  --btn:#14213d;--btnx:#ffffff;
+  --flag-g:#1d7a4a;--flag-r:#c4352b;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10151f;--card:#1a2130;--ink:#eef1f7;--mut:#a3adc2;--line:#2f394d;
+    --ok:#5ad08f;--okbg:#17372a;--bad:#ff8479;--badbg:#401f1c;
+    --g-are:#7db4f2;--g-ere:#b99af0;--g-ire:#f0a85a;--g-isc:#4fd1bd;
+    --btn:#eef1f7;--btnx:#10151f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10151f;--card:#1a2130;--ink:#eef1f7;--mut:#a3adc2;--line:#2f394d;
+  --ok:#5ad08f;--okbg:#17372a;--bad:#ff8479;--badbg:#401f1c;
+  --g-are:#7db4f2;--g-ere:#b99af0;--g-ire:#f0a85a;--g-isc:#4fd1bd;
+  --btn:#eef1f7;--btnx:#10151f;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
+main{max-width:600px;margin:0 auto;padding:20px 16px 56px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<style>
+.flag{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-bottom:20px}
+.flag i{flex:1}
+.flag i:nth-child(1){background:var(--flag-g)}
+.flag i:nth-child(2){background:var(--line)}
+.flag i:nth-child(3){background:var(--flag-r)}
+h1{font-size:1.75rem;line-height:1.15;font-weight:800;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 20px}
+</style>
+<div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1>Verbi al presente</h1>
+<p class="sub">Regular verbs in the present tense: -are, -ere, -ire and -ire with -isc.</p>
+
+<style>
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mut)}
+select,input[type=text]{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px;font-size:.9375rem}
+.checks label{display:flex;gap:8px;align-items:center}
+.checks input{width:18px;height:18px;margin:0}
+details.ref{margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details.ref summary{cursor:pointer;padding:10px 14px;font-weight:600}
+.tw{overflow-x:auto;padding:0 14px 12px}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:6px 14px 6px 0;white-space:nowrap}
+thead th{vertical-align:bottom;font-weight:600}
+tbody th{font-weight:400;color:var(--mut)}
+.ex{font-weight:400;color:var(--mut);font-size:.8125rem}
+</style>
+<div class="row">
+  <label class="fld">Exercise
+    <select id="mode">
+      <option value="type">Type the form</option>
+      <option value="choose">Choose the form</option>
+      <option value="group">Which group is it?</option>
+      <option value="table">Fill in all six forms</option>
+    </select>
+  </label>
+  <label class="fld">Verbs
+    <select id="grp">
+      <option value="all">All verbs</option>
+      <option value="are">-are</option>
+      <option value="ere">-ere</option>
+      <option value="ire">-ire (no -isc)</option>
+      <option value="isc">-ire with -isc</option>
+      <option value="trap">-are with spelling changes (-iare, -care, -gare)</option>
+    </select>
+  </label>
+</div>
+<div class="checks">
+  <label><input type="checkbox" id="hint"> Show the verb group</label>
+  <label><input type="checkbox" id="sound"> Read answers aloud</label>
+</div>
+<details class="ref">
+  <summary>Endings reference</summary>
+  <div class="tw"><table id="reft"></table></div>
+</details>
+
+<style>
+.stats{display:flex;gap:18px;color:var(--mut);font-size:.875rem;margin:4px 0 8px;min-height:1.4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.g-are{color:var(--g-are)}
+.g-ere{color:var(--g-ere)}
+.g-ire{color:var(--g-ire)}
+.g-isc{color:var(--g-isc)}
+.chip{display:inline-block;font-size:.8125rem;font-weight:600;border:1.5px solid currentColor;border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.who{font-size:1.25rem;font-weight:600;color:var(--mut)}
+.verb{font-size:clamp(2.4rem,11vw,3.5rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.gloss{color:var(--mut);margin:2px 0 16px}
+.sr{position:absolute;left:-9999px}
+.line{display:flex;gap:10px}
+.line input{font-size:1.25rem}
+input.ok{border-color:var(--ok);background:var(--okbg)}
+input.bad{border-color:var(--bad);background:var(--badbg)}
+.pri{font:inherit;font-weight:600;cursor:pointer;background:var(--btn);color:var(--btnx);border:0;border-radius:10px;padding:12px 18px}
+.pri:disabled{opacity:.5;cursor:default}
+.full{width:100%;margin-top:14px}
+.ghost{font:inherit;font-size:.9375rem;cursor:pointer;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:10px;padding:6px 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:1.15rem;cursor:pointer;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 10px;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px 12px}
+.tc{display:flex;flex-direction:column;gap:2px;position:relative}
+.tc input{font-size:1.1rem;padding-right:30px}
+.mk{position:absolute;right:10px;bottom:10px;font-weight:700}
+.pr{font-size:.75rem;color:var(--mut)}
+.fb{display:none;margin-top:16px;padding:12px 14px;border-radius:10px}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}
+.fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+.rule{margin:6px 0 10px;color:var(--ink);font-size:.9375rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:6px 14px;margin-top:16px}
+.cell{display:flex;flex-direction:column;padding:6px 10px;border-radius:8px}
+.cell.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell .fm{font-size:1.2rem;font-weight:600}
+td .en,.cell .en{font-weight:800}
+#nx{width:100%;margin-top:16px}
+.note{color:var(--mut);font-size:.8125rem;margin-top:16px}
+</style>
+<div id="st" class="stats" aria-live="polite"></div>
+<section class="card">
+  <div id="q"></div>
+  <div id="ans"></div>
+  <div id="fb" class="fb" role="status"></div>
+  <div id="res"></div>
+  <button id="nx" class="pri" type="button" hidden>Next</button>
+</section>
+<p class="note">Verbs you miss come back more often. Regular present-tense forms use no accents, so you can type them plainly. Writing the pronoun first, like noi parliamo, works too. If your device has an Italian voice, answers are read aloud.</p>
+</main>
+<script>
+/* Regular Italian verbs, present indicative: data and pure functions. */
+const PRON = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
+
+const GROUPS = {
+  are: { label: '-are', end: ['o', 'i', 'a', 'iamo', 'ate', 'ano'] },
+  ere: { label: '-ere', end: ['o', 'i', 'e', 'iamo', 'ete', 'ono'] },
+  ire: { label: '-ire', end: ['o', 'i', 'e', 'iamo', 'ite', 'ono'] },
+  isc: { label: '-ire (-isc)', end: ['isco', 'isci', 'isce', 'iamo', 'ite', 'iscono'] }
+};
+
+const VERBS = [
+  // -are
+  { inf: 'parlare', en: 'to speak', g: 'are' },
+  { inf: 'abitare', en: 'to live (somewhere)', g: 'are' },
+  { inf: 'lavorare', en: 'to work', g: 'are' },
+  { inf: 'ascoltare', en: 'to listen', g: 'are' },
+  { inf: 'comprare', en: 'to buy', g: 'are' },
+  { inf: 'cucinare', en: 'to cook', g: 'are' },
+  { inf: 'camminare', en: 'to walk', g: 'are' },
+  { inf: 'cantare', en: 'to sing', g: 'are' },
+  { inf: 'ballare', en: 'to dance', g: 'are' },
+  { inf: 'guardare', en: 'to watch', g: 'are' },
+  { inf: 'amare', en: 'to love', g: 'are' },
+  { inf: 'aspettare', en: 'to wait', g: 'are' },
+  { inf: 'imparare', en: 'to learn', g: 'are' },
+  { inf: 'arrivare', en: 'to arrive', g: 'are' },
+  { inf: 'tornare', en: 'to return', g: 'are' },
+  { inf: 'trovare', en: 'to find', g: 'are' },
+  { inf: 'pensare', en: 'to think', g: 'are' },
+  { inf: 'preparare', en: 'to prepare', g: 'are' },
+  { inf: 'usare', en: 'to use', g: 'are' },
+  { inf: 'suonare', en: 'to play (an instrument)', g: 'are' },
+  { inf: 'nuotare', en: 'to swim', g: 'are' },
+  { inf: 'fotografare', en: 'to take photos', g: 'are' },
+  // -are with spelling changes: -iare, -care, -gare
+  { inf: 'studiare', en: 'to study', g: 'are' },
+  { inf: 'mangiare', en: 'to eat', g: 'are' },
+  { inf: 'cominciare', en: 'to begin', g: 'are' },
+  { inf: 'viaggiare', en: 'to travel', g: 'are' },
+  { inf: 'cercare', en: 'to look for', g: 'are' },
+  { inf: 'giocare', en: 'to play (a game)', g: 'are' },
+  { inf: 'pagare', en: 'to pay', g: 'are' },
+  { inf: 'dimenticare', en: 'to forget', g: 'are' },
+  // -ere
+  { inf: 'leggere', en: 'to read', g: 'ere' },
+  { inf: 'scrivere', en: 'to write', g: 'ere' },
+  { inf: 'vedere', en: 'to see', g: 'ere' },
+  { inf: 'prendere', en: 'to take', g: 'ere' },
+  { inf: 'vivere', en: 'to live', g: 'ere' },
+  { inf: 'credere', en: 'to believe', g: 'ere' },
+  { inf: 'chiudere', en: 'to close', g: 'ere' },
+  { inf: 'correre', en: 'to run', g: 'ere' },
+  { inf: 'rispondere', en: 'to answer', g: 'ere' },
+  { inf: 'mettere', en: 'to put', g: 'ere' },
+  { inf: 'perdere', en: 'to lose', g: 'ere' },
+  { inf: 'ricevere', en: 'to receive', g: 'ere' },
+  { inf: 'vendere', en: 'to sell', g: 'ere' },
+  { inf: 'decidere', en: 'to decide', g: 'ere' },
+  { inf: 'spendere', en: 'to spend', g: 'ere' },
+  { inf: 'chiedere', en: 'to ask', g: 'ere' },
+  { inf: 'ripetere', en: 'to repeat', g: 'ere' },
+  // -ire without -isc
+  { inf: 'dormire', en: 'to sleep', g: 'ire' },
+  { inf: 'partire', en: 'to leave', g: 'ire' },
+  { inf: 'aprire', en: 'to open', g: 'ire' },
+  { inf: 'sentire', en: 'to hear, to feel', g: 'ire' },
+  { inf: 'servire', en: 'to serve', g: 'ire' },
+  { inf: 'seguire', en: 'to follow', g: 'ire' },
+  { inf: 'offrire', en: 'to offer', g: 'ire' },
+  { inf: 'soffrire', en: 'to suffer', g: 'ire' },
+  { inf: 'coprire', en: 'to cover', g: 'ire' },
+  { inf: 'scoprire', en: 'to discover', g: 'ire' },
+  { inf: 'vestire', en: 'to dress', g: 'ire' },
+  // -ire with -isc
+  { inf: 'capire', en: 'to understand', g: 'isc' },
+  { inf: 'finire', en: 'to finish', g: 'isc' },
+  { inf: 'preferire', en: 'to prefer', g: 'isc' },
+  { inf: 'pulire', en: 'to clean', g: 'isc' },
+  { inf: 'costruire', en: 'to build', g: 'isc' },
+  { inf: 'spedire', en: 'to send', g: 'isc' },
+  { inf: 'obbedire', en: 'to obey', g: 'isc' },
+  { inf: 'guarire', en: 'to recover', g: 'isc' },
+  { inf: 'gestire', en: 'to manage', g: 'isc' },
+  { inf: 'unire', en: 'to join', g: 'isc' },
+  { inf: 'agire', en: 'to act', g: 'isc' },
+  { inf: 'distribuire', en: 'to distribute', g: 'isc' },
+  { inf: 'proibire', en: 'to forbid', g: 'isc' },
+  { inf: 'garantire', en: 'to guarantee', g: 'isc' },
+  { inf: 'restituire', en: 'to give back', g: 'isc' },
+  { inf: 'inserire', en: 'to insert', g: 'isc' }
+];
+
+// -are verbs that change spelling: -iare keeps one i, -care and -gare add h.
+VERBS.forEach(v => { v.trap = v.g === 'are' && /[cgi]are$/.test(v.inf); });
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Six forms as {s: stem, e: ending}, in the order of PRON.
+function conj(v) {
+  const stem = v.inf.slice(0, -3);
+  return GROUPS[v.g].end.map((end, i) => {
+    let s = stem, e = end;
+    if (v.g === 'are') {
+      if (/[cg]are$/.test(v.inf) && (i === 1 || i === 3)) s = stem + 'h';
+      if (/iare$/.test(v.inf)) {
+        if (i === 1) e = '';
+        if (i === 3) e = 'amo';
+      }
+    }
+    return { s, e };
+  });
+}
+
+const forms = v => conj(v).map(x => x.s + x.e);
+
+// Three wrong answers: the usual mistakes first, then other persons of the same verb.
+function distract(v, p) {
+  const stem = v.inf.slice(0, -3), right = forms(v)[p], out = [];
+  const add = x => { if (x && x !== right && !out.includes(x)) out.push(x); };
+  if (v.trap) add(stem + GROUPS[v.g].end[p]);
+  let wrong;
+  if (v.g === 'isc') wrong = ['ire', 'are', 'ere'];
+  else if (v.g === 'ire') wrong = ['isc', 'are', 'ere'];
+  else wrong = shuffle(['are', 'ere', 'ire'].filter(g => g !== v.g));
+  wrong.forEach(g => { if (out.length < 2) add(stem + GROUPS[g].end[p]); });
+  shuffle(forms(v).map((f, i) => (i === p ? null : f))).forEach(f => { if (out.length < 3) add(f); });
+  return out.slice(0, 3);
+}
+
+// Compare typed answers: ignore case, spaces, punctuation and a leading pronoun.
+function norm(s) {
+  return s.toLowerCase().trim()
+    .replace(/^(io|tu|lui\/lei|lui|lei|noi|voi|loro)\s+/, '')
+    .replace(/[^a-z]/g, '');
+}
+
+</script>
+<script>
+/* Verbi al presente: the game. Needs core.js (PRON, GROUPS, VERBS, conj, forms, distract, norm). */
+const $ = id => document.getElementById(id);
+const byInf = Object.fromEntries(VERBS.map(v => [v.inf, v]));
+const MODES = ['type', 'choose', 'group', 'table'];
+const FILTERS = ['all', 'are', 'ere', 'ire', 'isc', 'trap'];
+const S = { mode: 'type', grp: 'all', hint: true, sound: true, score: 0, total: 0, streak: 0, missed: [], cur: null, done: false, last: '' };
+
+const perPerson = () => S.mode === 'type' || S.mode === 'choose';
+const pool = () => VERBS.filter(v => S.grp === 'all' || (S.grp === 'trap' ? v.trap : v.g === S.grp));
+
+function say(text, force) {
+  if (!S.sound && !force) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT';
+    u.rate = 0.85;
+    const voice = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').toLowerCase().startsWith('it'));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch (e) { /* no speech on this device */ }
+}
+
+function speech() {
+  const v = S.cur.v, f = forms(v);
+  if (perPerson()) return f[S.cur.p];
+  if (S.mode === 'group') return v.inf;
+  return f.join(', ');
+}
+
+function stats() {
+  $('st').innerHTML = '<span>Score ' + S.score + '/' + S.total + '</span><span>Streak ' + S.streak + '</span><span>To review ' + S.missed.length + '</span>';
+}
+
+function pick() {
+  const P = pool(), ids = new Set(P.map(v => v.inf)), pp = perPerson();
+  const m = S.missed.filter(k => k.includes('|') === pp && ids.has(k.split('|')[0]) && k !== S.last);
+  let key;
+  if (m.length && Math.random() < 0.3) {
+    key = m[Math.floor(Math.random() * m.length)];
+  } else {
+    for (let i = 0; i < 6; i++) {
+      const v = P[Math.floor(Math.random() * P.length)];
+      key = pp ? v.inf + '|' + Math.floor(Math.random() * 6) : v.inf;
+      if (key !== S.last) break;
+    }
+  }
+  S.last = key;
+  const parts = key.split('|');
+  return { v: byInf[parts[0]], p: pp ? +parts[1] : -1, key };
+}
+
+function verbHTML(v, colored) {
+  return '<span class="st">' + v.inf.slice(0, -3) + '</span><span class="en' + (colored ? ' g-' + v.g : '') + '">' + v.inf.slice(-3) + '</span>';
+}
+
+function promptHTML(v, p) {
+  const hint = S.hint && S.mode !== 'group';
+  return (hint ? '<span class="chip g-' + v.g + '">' + GROUPS[v.g].label + '</span>' : '') +
+    (p >= 0 ? '<div class="who">' + PRON[p] + '</div>' : '') +
+    '<div class="verb">' + verbHTML(v, hint) + '</div><div class="gloss">' + v.en + '</div>';
+}
+
+function gridHTML(v, p) {
+  return '<div class="grid">' + conj(v).map((x, i) =>
+    '<div class="cell' + (i === p ? ' on' : '') + '"><span class="pr">' + PRON[i] + '</span><span class="fm"><span class="st">' + x.s + '</span><span class="en g-' + v.g + '">' + x.e + '</span></span></div>'
+  ).join('') + '</div>';
+}
+
+function rule(v) {
+  const f = forms(v), e = GROUPS[v.g].end;
+  if (v.g === 'isc') {
+    return '-ire verbs with -isc add isc before the ending in io, tu, lui/lei and loro, but not in noi and voi: ' + f.join(', ') + '.';
+  }
+  let t = (v.g === 'ire' ? '-ire verbs without -isc' : GROUPS[v.g].label + ' verbs') + ' take ' + e.map(x => '-' + x).join(', ') + '.';
+  if (/[cg]are$/.test(v.inf)) t += ' Verbs in -care and -gare add h before -i and -iamo to keep the hard sound: tu ' + f[1] + ', noi ' + f[3] + '.';
+  if (/iare$/.test(v.inf)) t += ' Verbs in -iare keep a single i: tu ' + f[1] + ', noi ' + f[3] + '.';
+  return t;
+}
+
+function finish(ok, line) {
+  S.done = true;
+  S.total++;
+  const i = S.missed.indexOf(S.cur.key);
+  if (ok) { S.score++; S.streak++; if (i > -1) S.missed.splice(i, 1); }
+  else { S.streak = 0; if (i < 0) S.missed.push(S.cur.key); }
+  const v = S.cur.v;
+  $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
+  $('fb').innerHTML = '<strong>' + (ok ? 'Corretto!' : 'Not quite.') + '</strong> ' + line +
+    '<p class="rule">' + rule(v) + '</p><button type="button" class="ghost" id="hear">Hear it</button>';
+  $('res').innerHTML = gridHTML(v, perPerson() ? S.cur.p : -1);
+  $('hear').onclick = () => say(speech(), true);
+  $('nx').hidden = false;
+  $('nx').focus();
+  stats();
+  say(speech());
+}
+
+function render() {
+  const q = S.cur = pick(), v = q.v, a = $('ans');
+  S.done = false;
+  $('fb').className = 'fb';
+  $('fb').innerHTML = '';
+  $('res').innerHTML = '';
+  $('nx').hidden = true;
+  $('q').innerHTML = promptHTML(v, q.p);
+  a.innerHTML = '';
+  const f = forms(v);
+
+  if (S.mode === 'type') {
+    a.innerHTML = '<form id="f" class="line"><label class="sr" for="inp">Your answer</label>' +
+      '<input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the form">' +
+      '<button class="pri" type="submit">Check</button></form>';
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      if (S.done) return;
+      const val = $('inp').value;
+      if (!norm(val)) { $('inp').focus(); return; }
+      const ok = norm(val) === f[q.p];
+      $('inp').disabled = true;
+      $('f').querySelector('button').disabled = true;
+      $('inp').classList.add(ok ? 'ok' : 'bad');
+      finish(ok, PRON[q.p] + ' <b>' + f[q.p] + '</b>');
+    };
+    $('inp').focus();
+  } else if (S.mode === 'choose') {
+    const box = document.createElement('div');
+    box.className = 'opts';
+    shuffle([f[q.p]].concat(distract(v, q.p))).forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = t;
+      b.onclick = () => {
+        if (S.done) return;
+        const ok = t === f[q.p];
+        box.querySelectorAll('.opt').forEach(x => {
+          x.disabled = true;
+          if (x.textContent === f[q.p]) x.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        finish(ok, PRON[q.p] + ' <b>' + f[q.p] + '</b>');
+      };
+      box.appendChild(b);
+    });
+    a.appendChild(box);
+  } else if (S.mode === 'group') {
+    const desc = { are: 'an -are verb', ere: 'an -ere verb', ire: 'an -ire verb without -isc', isc: 'an -ire verb with -isc' };
+    const box = document.createElement('div');
+    box.className = 'opts';
+    ['are', 'ere', 'ire', 'isc'].forEach(g => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = GROUPS[g].label;
+      b.onclick = () => {
+        if (S.done) return;
+        const ok = g === v.g;
+        box.querySelectorAll('.opt').forEach((x, i) => {
+          x.disabled = true;
+          if (['are', 'ere', 'ire', 'isc'][i] === v.g) x.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        finish(ok, '<b>' + v.inf + '</b> is ' + desc[v.g] + '.');
+      };
+      box.appendChild(b);
+    });
+    a.appendChild(box);
+  } else {
+    a.innerHTML = '<form id="f"><div class="tgrid">' + PRON.map((p, i) =>
+      '<label class="tc"><span class="pr">' + p + '</span><input id="t' + i + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="mk" id="m' + i + '" aria-hidden="true"></span></label>'
+    ).join('') + '</div><button class="pri full" type="submit">Check</button></form>';
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      if (S.done) return;
+      if (!f.some((_, i) => norm($('t' + i).value))) { $('t0').focus(); return; }
+      let n = 0;
+      f.forEach((c, i) => {
+        const el = $('t' + i), ok = norm(el.value) === c;
+        if (ok) n++;
+        el.classList.add(ok ? 'ok' : 'bad');
+        el.disabled = true;
+        $('m' + i).textContent = ok ? '\u2713' : '\u2717';
+      });
+      $('f').querySelector('button').disabled = true;
+      finish(n === 6, n === 6 ? 'All six forms are right.' : n + ' of 6 right.');
+    };
+    $('t0').focus();
+  }
+  stats();
+}
+
+function buildRef() {
+  const ex = ['parlare', 'leggere', 'dormire', 'capire'].map(i => byInf[i]);
+  let h = '<thead><tr><th></th>' + ex.map(v => '<th><span class="chip g-' + v.g + '">' + GROUPS[v.g].label + '</span><br><span class="ex">' + v.inf + '</span></th>').join('') + '</tr></thead><tbody>';
+  for (let i = 0; i < 6; i++) {
+    h += '<tr><th scope="row">' + PRON[i] + '</th>' + ex.map(v => {
+      const x = conj(v)[i];
+      return '<td><span class="st">' + x.s + '</span><span class="en g-' + v.g + '">' + x.e + '</span></td>';
+    }).join('') + '</tr>';
+  }
+  $('reft').innerHTML = h + '</tbody>';
+}
+
+function resetScore() { S.score = S.total = S.streak = 0; }
+
+function wire() {
+  $('mode').onchange = () => { S.mode = $('mode').value; resetScore(); render(); };
+  $('grp').onchange = () => { S.grp = $('grp').value; resetScore(); render(); };
+  $('hint').onchange = () => { S.hint = $('hint').checked; render(); };
+  $('sound').onchange = () => { S.sound = $('sound').checked; };
+  $('nx').onclick = render;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const m = /^t(\d)$/.exec(e.target.id || '');
+    if (m && +m[1] < 5) { e.preventDefault(); $('t' + (+m[1] + 1)).focus(); }
+  });
+}
+
+function start(d) {
+  d = d || {};
+  if (MODES.includes(d.mode)) S.mode = d.mode;
+  if (FILTERS.includes(d.grp)) S.grp = d.grp;
+  if (typeof d.hint === 'boolean') S.hint = d.hint;
+  if (typeof d.sound === 'boolean') S.sound = d.sound;
+  ['score', 'total', 'streak'].forEach(k => { if (Number.isInteger(d[k]) && d[k] >= 0) S[k] = d[k]; });
+  if (Array.isArray(d.missed)) S.missed = d.missed.filter(k => typeof k === 'string' && byInf[k.split('|')[0]]);
+  $('mode').value = S.mode;
+  $('grp').value = S.grp;
+  $('hint').checked = S.hint;
+  $('sound').checked = S.sound;
+  buildRef();
+  wire();
+  render();
+}
+
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } }
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) {
+  hot.snapshot(() => ({ mode: S.mode, grp: S.grp, hint: S.hint, sound: S.sound, score: S.score, total: S.total, streak: S.streak, missed: S.missed }));
+}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+</script>
+</body>
+</html>
