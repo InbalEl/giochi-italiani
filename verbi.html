@@ -145,18 +145,21 @@ input.bad{border-color:var(--bad);background:var(--badbg)}
 .cell .fm{font-size:1.2rem;font-weight:600}
 td .en,.cell .en{font-weight:800}
 #nx{width:100%;margin-top:16px}
+.link{font:inherit;font-size:.9375rem;cursor:pointer;background:none;border:0;padding:8px 0 0;margin-top:8px;color:var(--mut);text-decoration:underline}
+.link:hover{color:var(--ink)}
 .note{color:var(--mut);font-size:.8125rem;margin-top:16px}
 </style>
 <div id="st" class="stats" aria-live="polite"></div>
 <section class="card">
   <div id="q"></div>
   <div id="ans"></div>
+  <button id="skip" class="link" type="button">Skip this verb</button>
   <div id="fb" class="fb" role="status"></div>
   <div id="res"></div>
   <button id="nx" class="pri" type="button" hidden>Next</button>
 </section>
 <p id="vnote" class="note" role="status" hidden></p>
-<p class="note">Verbs you miss come back more often. Regular present-tense forms use no accents, so you can type them plainly. Writing the pronoun first, like noi parliamo, works too. If your device has an Italian voice, answers are read aloud.</p>
+<p class="note">Verbs you miss come back more often. Skipping a verb costs nothing. Regular present-tense forms use no accents, so you can type them plainly. Writing the pronoun first, like noi parliamo, works too. If your device has an Italian voice, answers are read aloud.</p>
 </main>
 <script>
 /* Regular Italian verbs, present indicative: data and pure functions. */
@@ -398,15 +401,14 @@ function rule(v) {
   return t;
 }
 
-function finish(ok, line) {
+// Reveal the answer and rules; the question is over.
+function reveal(ok, line) {
   S.done = true;
-  S.total++;
-  const i = S.missed.indexOf(S.cur.key);
-  if (ok) { S.score++; S.streak++; if (i > -1) S.missed.splice(i, 1); }
-  else { S.streak = 0; if (i < 0) S.missed.push(S.cur.key); }
   const v = S.cur.v;
+  $('skip').hidden = true;
   $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
   $('fb').innerHTML = '<strong>' + (ok ? 'Corretto!' : 'Not quite.') + '</strong> ' + line +
+    (ok && S.tries > 1 ? ' It stays in your review list.' : '') +
     '<p class="rule">' + rule(v) + '</p><button type="button" class="ghost" id="hear">Hear it</button>';
   $('res').innerHTML = gridHTML(v, perPerson() ? S.cur.p : -1);
   $('hear').onclick = () => say(speech(), true);
@@ -416,94 +418,102 @@ function finish(ok, line) {
   say(speech());
 }
 
+// One submitted answer. Only the first try counts toward the score; a wrong answer can be fixed and sent again.
+function attempt(ok, hint) {
+  if (S.tries === 0) {
+    S.total++;
+    const i = S.missed.indexOf(S.cur.key);
+    if (ok) { S.score++; S.streak++; if (i > -1) S.missed.splice(i, 1); }
+    else { S.streak = 0; if (i < 0) S.missed.push(S.cur.key); }
+  }
+  S.tries++;
+  stats();
+  if (ok) { S.lock(); reveal(true, S.line); return; }
+  $('fb').className = 'fb bad';
+  $('fb').innerHTML = '<strong>Not quite.</strong> ' + hint + ' <button type="button" class="ghost" id="giveup">Show answer</button>';
+  $('giveup').onclick = () => { S.lock(); reveal(false, S.giveLine || S.line); };
+}
+
 function render() {
   const q = S.cur = pick(), v = q.v, a = $('ans');
   S.done = false;
+  S.tries = 0;
+  S.line = S.giveLine = '';
   $('fb').className = 'fb';
   $('fb').innerHTML = '';
   $('res').innerHTML = '';
   $('nx').hidden = true;
+  $('skip').hidden = false;
   $('q').innerHTML = promptHTML(v, q.p);
   a.innerHTML = '';
   const f = forms(v);
 
   if (S.mode === 'type') {
+    S.line = PRON[q.p] + ' <b>' + f[q.p] + '</b>';
+    S.lock = () => { $('inp').disabled = true; $('f').querySelector('button').disabled = true; };
     a.innerHTML = '<form id="f" class="line"><label class="sr" for="inp">Your answer</label>' +
       '<input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the form">' +
       '<button class="pri" type="submit">Check</button></form>';
+    $('inp').oninput = () => $('inp').classList.remove('bad');
     $('f').onsubmit = e => {
       e.preventDefault();
       if (S.done) return;
       const val = $('inp').value;
       if (!norm(val)) { $('inp').focus(); return; }
       const ok = norm(val) === f[q.p];
-      $('inp').disabled = true;
-      $('f').querySelector('button').disabled = true;
       $('inp').classList.add(ok ? 'ok' : 'bad');
-      finish(ok, PRON[q.p] + ' <b>' + f[q.p] + '</b>');
+      attempt(ok, 'Fix it and check again.');
+      if (!ok) { $('inp').focus(); $('inp').select(); }
     };
     $('inp').focus();
-  } else if (S.mode === 'choose') {
-    const box = document.createElement('div');
-    box.className = 'opts';
-    shuffle([f[q.p]].concat(distract(v, q.p))).forEach(t => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt';
-      b.textContent = t;
-      b.onclick = () => {
-        if (S.done) return;
-        const ok = t === f[q.p];
-        box.querySelectorAll('.opt').forEach(x => {
-          x.disabled = true;
-          if (x.textContent === f[q.p]) x.classList.add('ok');
-        });
-        if (!ok) b.classList.add('bad');
-        finish(ok, PRON[q.p] + ' <b>' + f[q.p] + '</b>');
-      };
-      box.appendChild(b);
-    });
-    a.appendChild(box);
-  } else if (S.mode === 'group') {
+  } else if (S.mode === 'choose' || S.mode === 'group') {
+    const isGroup = S.mode === 'group', ids = ['are', 'ere', 'ire', 'isc'];
     const desc = { are: 'an -are verb', ere: 'an -ere verb', ire: 'an -ire verb without -isc', isc: 'an -ire verb with -isc' };
     const box = document.createElement('div');
     box.className = 'opts';
-    ['are', 'ere', 'ire', 'isc'].forEach(g => {
+    const items = isGroup ? ids.map(g => ({ t: GROUPS[g].label, right: g === v.g })) :
+      shuffle([f[q.p]].concat(distract(v, q.p))).map(t => ({ t, right: t === f[q.p] }));
+    S.line = isGroup ? '<b>' + v.inf + '</b> is ' + desc[v.g] + '.' : PRON[q.p] + ' <b>' + f[q.p] + '</b>';
+    S.lock = () => box.querySelectorAll('.opt').forEach((x, i) => { x.disabled = true; if (items[i].right) x.classList.add('ok'); });
+    items.forEach(it => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
-      b.textContent = GROUPS[g].label;
+      b.textContent = it.t;
       b.onclick = () => {
         if (S.done) return;
-        const ok = g === v.g;
-        box.querySelectorAll('.opt').forEach((x, i) => {
-          x.disabled = true;
-          if (['are', 'ere', 'ire', 'isc'][i] === v.g) x.classList.add('ok');
-        });
-        if (!ok) b.classList.add('bad');
-        finish(ok, '<b>' + v.inf + '</b> is ' + desc[v.g] + '.');
+        if (it.right) { attempt(true); return; }
+        b.classList.add('bad');
+        b.disabled = true;
+        attempt(false, 'Pick another option.');
       };
       box.appendChild(b);
     });
     a.appendChild(box);
   } else {
+    S.line = 'All six forms are right.';
+    S.giveLine = 'Here are the six forms.';
+    S.lock = () => { f.forEach((_, i) => { $('t' + i).disabled = true; }); $('f').querySelector('button').disabled = true; };
     a.innerHTML = '<form id="f"><div class="tgrid">' + PRON.map((p, i) =>
       '<label class="tc"><span class="pr">' + p + '</span><input id="t' + i + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="mk" id="m' + i + '" aria-hidden="true"></span></label>'
     ).join('') + '</div><button class="pri full" type="submit">Check</button></form>';
+    f.forEach((_, i) => {
+      $('t' + i).oninput = () => { $('t' + i).classList.remove('bad'); $('m' + i).textContent = ''; };
+    });
     $('f').onsubmit = e => {
       e.preventDefault();
       if (S.done) return;
       if (!f.some((_, i) => norm($('t' + i).value))) { $('t0').focus(); return; }
-      let n = 0;
+      let n = 0, firstBad = -1;
       f.forEach((c, i) => {
         const el = $('t' + i), ok = norm(el.value) === c;
-        if (ok) n++;
-        el.classList.add(ok ? 'ok' : 'bad');
-        el.disabled = true;
+        el.classList.toggle('ok', ok);
+        el.classList.toggle('bad', !ok);
         $('m' + i).textContent = ok ? '\u2713' : '\u2717';
+        if (ok) { n++; el.disabled = true; } else if (firstBad < 0) firstBad = i;
       });
-      $('f').querySelector('button').disabled = true;
-      finish(n === 6, n === 6 ? 'All six forms are right.' : n + ' of 6 right.');
+      attempt(n === 6, n + ' of 6 right. Fix the ones marked \u2717 and check again.');
+      if (firstBad > -1) $('t' + firstBad).focus();
     };
     $('t0').focus();
   }
@@ -530,10 +540,15 @@ function wire() {
   $('hint').onchange = () => { S.hint = $('hint').checked; render(); };
   $('sound').onchange = () => { S.sound = $('sound').checked; };
   $('nx').onclick = render;
+  $('skip').onclick = render;
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const m = /^t(\d)$/.exec(e.target.id || '');
-    if (m && +m[1] < 5) { e.preventDefault(); $('t' + (+m[1] + 1)).focus(); }
+    if (m) {
+      let j = +m[1] + 1;
+      while (j < 6 && $('t' + j).disabled) j++;
+      if (j < 6) { e.preventDefault(); $('t' + j).focus(); }
+    }
   });
 }
 
