@@ -154,6 +154,7 @@ td .en,.cell .en{font-weight:800}
   <div id="res"></div>
   <button id="nx" class="pri" type="button" hidden>Next</button>
 </section>
+<p id="vnote" class="note" role="status" hidden></p>
 <p class="note">Verbs you miss come back more often. Regular present-tense forms use no accents, so you can type them plainly. Writing the pronoun first, like noi parliamo, works too. If your device has an Italian voice, answers are read aloud.</p>
 </main>
 <script>
@@ -311,15 +312,30 @@ const S = { mode: 'type', grp: 'all', hint: true, sound: true, score: 0, total: 
 const perPerson = () => S.mode === 'type' || S.mode === 'choose';
 const pool = () => VERBS.filter(v => S.grp === 'all' || (S.grp === 'trap' ? v.trap : v.g === S.grp));
 
+let VOICES = [];
+function loadVoices() { try { VOICES = speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; } }
+function itVoice() {
+  const l = v => v.lang.replace('_', '-').toLowerCase();
+  return VOICES.find(v => l(v) === 'it-it') || VOICES.find(v => l(v).startsWith('it')) || null;
+}
+function voiceNote(msg) { const n = $('vnote'); n.textContent = msg; n.hidden = !msg; }
+
 function say(text, force) {
   if (!S.sound && !force) return;
+  if (!('speechSynthesis' in window)) { voiceNote('This browser cannot read aloud.'); return; }
+  if (!VOICES.length) loadVoices();
+  const voice = itVoice();
+  // Voices are listed but none is Italian: stay silent rather than read Italian with an English voice.
+  if (!voice && VOICES.length) {
+    voiceNote('No Italian voice was found on this device, so audio is off. Add an Italian text-to-speech voice in your system settings, then reload this page.');
+    return;
+  }
+  voiceNote('');
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'it-IT';
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'it-IT'; }
     u.rate = 0.85;
-    const voice = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').toLowerCase().startsWith('it'));
-    if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   } catch (e) { /* no speech on this device */ }
 }
@@ -537,7 +553,7 @@ function start(d) {
   render();
 }
 
-if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ } }
+if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { /* ignore */ } }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) {
   hot.snapshot(() => ({ mode: S.mode, grp: S.grp, hint: S.hint, sound: S.sound, score: S.score, total: S.total, streak: S.streak, missed: S.missed }));
